@@ -818,9 +818,12 @@ async function submitAll() {
   var original = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'กำลังส่ง...';
+  var controller = new AbortController();
+  var timer = setTimeout(function() { controller.abort(); }, 15000);
   try {
     var res = await fetch('https://formsubmit.co/ajax/yordchaisamrit@gmail.com', {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ _subject: '💌 มีคนตอบ Deep Talk ถึงคุณแล้ว!', _template: 'table', message: text })
     });
@@ -838,7 +841,7 @@ async function submitAll() {
   } catch (e) {
     var err = document.getElementById('err9');
     err.classList.add('show');
-    err.textContent = 'ส่งอัตโนมัติไม่สำเร็จ กรุณาลองอีกครั้ง หากยังไม่ได้สามารถส่งทางอีเมลได้';
+    err.textContent = e.name === 'AbortError' ? 'รอนานเกินไป อาจส่งถึงแล้ว กรุณาเช็กเมลก่อนส่งซ้ำนะคะ หรือส่งผ่านแอปอีเมลได้' : 'ส่งอัตโนมัติไม่สำเร็จ ลองอีกครั้งหรือส่งผ่านแอปอีเมลได้';
     var link = document.getElementById('emailFallback');
     if (!link) {
       link = document.createElement('a');
@@ -850,6 +853,7 @@ async function submitAll() {
     }
     link.href = 'mailto:yordchaisamrit@gmail.com?subject=' + encodeURIComponent('Deep Talk') + '&body=' + encodeURIComponent(text);
   } finally {
+    clearTimeout(timer);
     btn.disabled = false;
     btn.textContent = original;
   }
@@ -928,6 +932,7 @@ initPage();
 </script>
 </body>
 </html>
+
 
 
 
