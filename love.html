@@ -810,31 +810,49 @@ function toPlainText(rows) {
 }
 
 /* ---------- ส่งคำตอบ ---------- */
-function submitAll() {
+async function submitAll() {
   if (!validate(9)) return;
   var rows = collectAnswers();
   var text = toPlainText(rows);
-  var form = document.createElement('form');
-  form.method = 'POST';
-  form.action = 'https://formsubmit.co/yordchaisamrit@gmail.com';
-  function add(name, value) {
-    var input = document.createElement('input');
-    input.type = 'hidden'; input.name = name; input.value = value;
-    form.appendChild(input);
+  var btn = document.getElementById('submitBtn');
+  var original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'กำลังส่ง...';
+  try {
+    var res = await fetch('https://formsubmit.co/ajax/yordchaisamrit@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ _subject: '💌 มีคนตอบ Deep Talk ถึงคุณแล้ว!', _template: 'table', message: text })
+    });
+    var data = await res.json();
+    var message = String(data.message || '');
+    if (!res.ok || !(data.success === true || data.success === 'true') || /activat|confirm/i.test(message)) {
+      throw new Error('FormSubmit');
+    }
+    document.getElementById('page9').classList.remove('active');
+    document.getElementById('pageFinal').classList.add('active');
+    document.getElementById('progressBar').style.display = 'none';
+    document.getElementById('statusBox').innerHTML = '<div class="status-box status-ok">ส่งคำตอบแล้ว 💗</div>';
+    window.scrollTo(0, 0);
+    heartRain(40);
+  } catch (e) {
+    var err = document.getElementById('err9');
+    err.classList.add('show');
+    err.textContent = 'ส่งอัตโนมัติไม่สำเร็จ กรุณาลองอีกครั้ง หากยังไม่ได้สามารถส่งทางอีเมลได้';
+    var link = document.getElementById('emailFallback');
+    if (!link) {
+      link = document.createElement('a');
+      link.id = 'emailFallback';
+      link.textContent = 'ส่งผ่านแอปอีเมล 💌';
+      link.style.display = 'block';
+      link.style.marginTop = '12px';
+      err.insertAdjacentElement('afterend', link);
+    }
+    link.href = 'mailto:yordchaisamrit@gmail.com?subject=' + encodeURIComponent('Deep Talk') + '&body=' + encodeURIComponent(text);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
   }
-  add('_subject', '💌 มีคนตอบ Deep Talk ถึงคุณแล้ว!');
-  add('_next', location.origin + location.pathname + '?sent=1');
-  add('คำตอบ', text);
-  document.body.appendChild(form);
-  document.getElementById('submitBtn').disabled = true;
-  form.submit();
-}
-
-if (new URLSearchParams(location.search).get('sent') === '1') {
-  document.getElementById('page0').classList.remove('active');
-  document.getElementById('pageFinal').classList.add('active');
-  document.getElementById('progressBar').style.display = 'none';
-  document.getElementById('statusBox').innerHTML = '<div class="status-box status-ok">ส่งคำตอบแล้ว 💗</div>';
 }
 
 function showFallback(box, text, reason) {
@@ -910,5 +928,6 @@ initPage();
 </script>
 </body>
 </html>
+
 
 
