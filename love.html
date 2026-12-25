@@ -636,6 +636,7 @@
         <button class="btn-back" onclick="prevPage(9)">← กลับ</button>
         <button class="btn-next" id="submitBtn" onclick="submitAll()">เสร็จแล้วส่งได้เลย 💜</button>
       </div>
+      <div id="sendStatus" role="status" aria-live="polite" style="margin-top:12px;line-height:1.6"></div>
     </div>
   </div>
 
@@ -818,6 +819,9 @@ async function submitAll() {
   var original = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'กำลังส่ง...';
+  var status = document.getElementById('sendStatus');
+  status.textContent = 'กำลังส่งคำตอบ กรุณารอสักครู่นะคะ 💌';
+  status.scrollIntoView({ block: 'nearest' });
   var controller = new AbortController();
   var timer = setTimeout(function() { controller.abort(); }, 15000);
   try {
@@ -839,19 +843,14 @@ async function submitAll() {
     window.scrollTo(0, 0);
     heartRain(40);
   } catch (e) {
-    var err = document.getElementById('err9');
-    err.classList.add('show');
-    err.textContent = e.name === 'AbortError' ? 'รอนานเกินไป อาจส่งถึงแล้ว กรุณาเช็กเมลก่อนส่งซ้ำนะคะ หรือส่งผ่านแอปอีเมลได้' : 'ส่งอัตโนมัติไม่สำเร็จ ลองอีกครั้งหรือส่งผ่านแอปอีเมลได้';
-    var link = document.getElementById('emailFallback');
-    if (!link) {
-      link = document.createElement('a');
-      link.id = 'emailFallback';
-      link.textContent = 'ส่งผ่านแอปอีเมล 💌';
-      link.style.display = 'block';
-      link.style.marginTop = '12px';
-      err.insertAdjacentElement('afterend', link);
-    }
+    status.textContent = e.name === 'AbortError' ? 'รอนานเกินไป อาจส่งถึงแล้ว กรุณาเช็กเมลก่อนส่งซ้ำนะคะ' : 'ส่งคำตอบไม่สำเร็จ กรุณาลองอีกครั้ง หรือส่งผ่านแอปอีเมลค่ะ';
+    status.style.color = '#b42352';
+    var link = document.createElement('a');
+    link.textContent = 'ส่งผ่านแอปอีเมล 💌';
+    link.style.display = 'block';
     link.href = 'mailto:yordchaisamrit@gmail.com?subject=' + encodeURIComponent('Deep Talk') + '&body=' + encodeURIComponent(text);
+    status.appendChild(link);
+    status.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } finally {
     clearTimeout(timer);
     btn.disabled = false;
@@ -932,6 +931,7 @@ initPage();
 </script>
 </body>
 </html>
+
 
 
 
